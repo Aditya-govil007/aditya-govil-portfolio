@@ -1,69 +1,195 @@
 # Aditya Govil Portfolio
 
-A Next.js App Router project using TypeScript, Tailwind CSS, Framer Motion, and Lucide React.
+A personal developer portfolio built with Next.js App Router, TypeScript, Tailwind CSS, Framer Motion, and Lucide React. It showcases software engineering projects, technical skills, education, experience, and contact information.
 
-## Local development
+## Local Development
 
 Use Node.js 24 and npm.
 
-```sh
+Clone the repository:
+
+```bash
+git clone https://github.com/Aditya-govil007/aditya-govil-portfolio.git
+cd aditya-govil-portfolio
+```
+
+Install dependencies:
+
+```bash
 npm ci
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open [the local homepage](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000/) to view the portfolio.
 
-## Checks
+## Project Checks
 
-```sh
+Run the following commands to verify the project:
+
+```bash
 npm run lint
 npm run typecheck
 npm run build
 ```
 
-Run `npm start` to serve the production build locally.
+To serve the production build locally:
 
-After building, run `npm run test:contact` to exercise the compiled contact route with mocked Resend responses. The tests use synthetic settings and send no email.
+```bash
+npm start
+```
 
-## Project structure
+After building, run the contact-route tests:
+
+```bash
+npm run test:contact
+```
+
+These tests exercise the compiled contact route using mocked Resend responses. They use synthetic settings and do not send actual emails.
+
+## Project Structure
 
 - `src/app/` contains the homepage, ZWIGATO case study, contact API route, root layout, metadata routes, and styles.
-- `src/components/` contains portfolio sections and shared UI.
+- `src/components/` contains portfolio sections and shared UI components.
 - `src/content/` defines the typed portfolio, project, career, and skills content.
-- `src/lib/` contains helpers for contact validation, delivery, rate limiting, and site metadata.
+- `src/lib/` contains helpers for contact validation, email delivery, rate limiting, and site metadata.
 - `public/` contains the résumé PDF and social preview image.
-- `tests/` contains the contact route tests.
+- `tests/` contains contact-route tests.
 
-## Resume
+## Résumé
 
-The homepage links to `/resume.pdf` to download the résumé. To update the download, replace `public/resume.pdf`.
+The homepage provides a downloadable résumé through `/resume.pdf`.
 
-## Project links
+To update the downloadable résumé, replace:
 
-Edit each project's `urls` in `src/content/projects.ts`. Set `repository` to the source repository, `liveDemo.href` to the verified public frontend, and `apiDocumentation` to the verified public docs when available. Set an optional `liveDemo.note` for access details such as sign-in. Omit unavailable links.
+```text
+public/resume.pdf
+```
 
-## Search and social previews
+The download is served directly from the public directory.
 
-Once the production URL is confirmed, set `SITE_URL` to its HTTPS origin in the Vercel Production environment and rebuild. Use the origin alone, without a route, query, or fragment. The homepage and ZWIGATO case study then publish their own canonical URLs and share the branded image at `/social-preview.png`. `/sitemap.xml` lists both pages and `/robots.txt` advertises the sitemap.
+## Project Links
 
-Builds without a valid `SITE_URL` and Vercel Preview builds emit `noindex`, omit URL-based social metadata and canonicals, and leave the sitemap empty. The favicon, browser icon, Apple touch icon, and social image are served locally in either case.
+Project links are maintained in:
 
-## Contact form
+```text
+src/content/projects.ts
+```
 
-The form submits to `POST /api/contact`. The server validates the submission and sends a plain-text message through the official Resend Node.js SDK. The sender and recipient come from server configuration. Replies go to the validated address entered by the visitor.
+For each project:
 
-### Local delivery test
+- Set `repository` to the source repository.
+- Set `liveDemo.href` to the verified public frontend URL.
+- Set `apiDocumentation` to the verified public API documentation URL when available.
+- Set an optional `liveDemo.note` for access details such as sign-in requirements.
+- Omit unavailable or unverified links.
 
-1. Create your gitignored `.env.local` using `.env.example` as a reference. Set `RESEND_API_KEY` to a Resend key with sending access. Keep it in your local environment and out of source control, chat, and logs.
-2. Set `CONTACT_FROM_EMAIL=onboarding@resend.dev` and set `CONTACT_TO_EMAIL` to the email address associated with your Resend account. That sender is restricted to testing with your account email as the recipient.
-3. Restart the dev server, submit the form, and confirm delivery and the reply-to address in your inbox.
+## SEO and Social Previews
 
-### Production setup
+Once the production URL is confirmed, configure `SITE_URL` as an environment variable in the Vercel Production environment.
 
-1. Verify a domain you own in Resend. Set `CONTACT_FROM_EMAIL` to a sender at that domain, `CONTACT_TO_EMAIL` to the intended inbox, and `RESEND_API_KEY` to a sending key authorized for that domain. Set all three as server environment variables without the `NEXT_PUBLIC_` prefix. The form stays offline if `RESEND_DEBUG=true` because the SDK can log raw provider errors in debug mode.
-2. Rebuild after changing these settings because the homepage reads form availability at build time. Verify receipt from the deployed environment once deployment is approved.
-3. Before enabling public delivery, configure a Vercel Firewall rate limit for `POST /api/contact`, keyed by source IP, and verify it from a preview environment. The app already allows five delivery attempts per IP and 30 total per instance in a ten-minute window. Local requests and requests without a valid Vercel IP share one five-attempt bucket. The in-memory counters reset on instance restart and run independently across instances. Vercel Firewall tracks rate-limit counters separately in each region, so traffic across multiple regions can exceed the limit for a single region.
+Use the HTTPS origin alone, without a route, query string, or fragment.
 
-Without those settings, the form shows that delivery is offline and offers direct email. The contact address, GitHub account, and optional verified LinkedIn URL are configured in `src/content/portfolio.ts`.
+For example:
 
-[Resend domain verification](https://resend.com/docs/dashboard/domains/introduction) · [Resend sending API](https://resend.com/docs/api-reference/emails/send-email) · [Vercel Firewall rate limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
+```env
+SITE_URL=https://your-domain.com
+```
+
+After rebuilding with a valid `SITE_URL`:
+
+- The homepage and ZWIGATO case study publish their respective canonical URLs.
+- Open Graph and Twitter metadata use the branded image at `/social-preview.png`.
+- `/sitemap.xml` lists both pages.
+- `/robots.txt` advertises the sitemap.
+
+Builds without a valid `SITE_URL`, as well as Vercel Preview builds, emit `noindex`, omit URL-based social metadata and canonical URLs, and leave the sitemap empty.
+
+The favicon, browser icon, Apple touch icon, and social preview image are served locally in either case.
+
+## Contact Form and Email Delivery
+
+The contact form submits to:
+
+```text
+POST /api/contact
+```
+
+The server validates submissions and sends plain-text messages using the official Resend Node.js SDK.
+
+The sender and recipient addresses are configured through server-side environment variables. Replies go to the validated email address provided by the visitor.
+
+### Local Email Delivery Setup
+
+1. Create a gitignored `.env.local` file using `.env.example` as a reference.
+2. Set `RESEND_API_KEY` to a Resend API key with sending access.
+3. Configure the sender and recipient:
+
+```env
+RESEND_API_KEY=your_resend_api_key
+CONTACT_FROM_EMAIL=onboarding@resend.dev
+CONTACT_TO_EMAIL=your_resend_account_email
+```
+
+The `onboarding@resend.dev` sender is restricted to testing with your Resend account email as the recipient.
+
+4. Restart the development server.
+5. Submit the contact form and verify email delivery and the Reply-To address in your inbox.
+
+Keep API keys and credentials in your local environment. Never commit `.env.local` or expose secrets in source control, chat, or logs.
+
+### Production Email Setup
+
+Before enabling public email delivery:
+
+1. Verify a domain you own in Resend.
+2. Configure the following environment variables in Vercel:
+
+```env
+RESEND_API_KEY=your_production_resend_api_key
+CONTACT_FROM_EMAIL=your_verified_domain_sender
+CONTACT_TO_EMAIL=your_recipient_email
+```
+
+3. Ensure the API key is authorized to send from your verified domain.
+4. Do not use the `NEXT_PUBLIC_` prefix for these server-side variables.
+5. Ensure `RESEND_DEBUG` is not set to `true`, since the SDK can log raw provider errors in debug mode.
+6. Rebuild after changing these settings because the homepage reads contact-form availability at build time.
+7. Verify successful email delivery from the deployed environment once deployment is approved.
+
+Without the required production settings, the contact form remains offline and offers direct email as an alternative.
+
+### Contact Form Rate Limiting
+
+The application includes basic rate limiting:
+
+- Five delivery attempts per IP address.
+- Thirty total delivery attempts per application instance.
+- A ten-minute rate-limit window.
+
+Additional details:
+
+- Local requests and requests without a valid Vercel IP share one five-attempt bucket.
+- In-memory counters reset when an instance restarts.
+- Counters operate independently across application instances.
+- Vercel Firewall tracks rate-limit counters separately in each region, so traffic across multiple regions can exceed the limit for a single region.
+
+Before enabling public contact-form delivery, configure a Vercel Firewall rate limit for `POST /api/contact`, keyed by source IP, and verify it in a preview environment.
+
+### Contact Information
+
+The contact email address, GitHub account, and optional verified LinkedIn URL are configured in:
+
+```text
+src/content/portfolio.ts
+```
+
+## Useful Resources
+
+- [Resend Domain Verification](https://resend.com/docs/dashboard/domains/introduction)
+- [Resend Email Sending API](https://resend.com/docs/api-reference/emails/send-email)
+- [Vercel Firewall Rate Limiting](https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting)
